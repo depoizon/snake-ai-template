@@ -1,0 +1,28 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snake AI</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:5vw;background:#f4f6f5;color:#14251f;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:clamp(16px,4vw,34px);background:white;border:1px solid #cbd8d2;border-radius:18px}h1{margin:0}section{height:min(350px,55vh);overflow:auto;background:#f8faf9;border-radius:9px;padding:14px}section p{white-space:pre-wrap;overflow-wrap:anywhere}form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}textarea,button{font:inherit;border:1px solid #a6b7ae;border-radius:8px;padding:9px}button{background:#23634c;color:white}textarea{min-width:0}</style>
+<main><h1>Snake AI</h1><p id="status" role="status">Mulai percakapan baru.</p>
+<section aria-label="Percakapan" aria-live="polite"></section>
+<form><textarea aria-label="Pesan" maxlength="3500" rows="2" required></textarea><button>Kirim</button></form></main>
+<script type="module">
+const transcript=document.querySelector('section'),status=document.getElementById('status'),form=document.querySelector('form');
+const prompt=form.querySelector('textarea'),send=form.querySelector('button'),messages=[];
+function line(tag,text){
+ const p=document.createElement('p'),name=document.createElement('strong');
+ name.textContent=tag+': ';p.append(name,document.createTextNode(text));transcript.append(p);p.scrollIntoView({block:'nearest'});
+}
+form.addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const value=prompt.value.trim();if(!value)return;
+ send.disabled=true;status.textContent='Menunggu jawaban…';
+ try{
+  const user={role:'user',content:value};
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...messages.slice(-10),user]})});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error);
+  line('Anda',value);line('Snake AI',data.reply);
+  messages.push(user,{role:'assistant',content:data.reply});
+  prompt.value='';status.textContent='';
+ }catch(error){status.textContent=error.message;}
+ finally{send.disabled=false;prompt.focus();}
+});
+</script></html>
