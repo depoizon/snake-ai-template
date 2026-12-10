@@ -1,28 +1,67 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snake AI</title>
-<style>*{box-sizing:border-box}body{margin:0;padding:5vw;background:#f4f6f5;color:#14251f;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:clamp(16px,4vw,34px);background:white;border:1px solid #cbd8d2;border-radius:18px}h1{margin:0}section{height:min(350px,55vh);overflow:auto;background:#f8faf9;border-radius:9px;padding:14px}section p{white-space:pre-wrap;overflow-wrap:anywhere}form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}textarea,button{font:inherit;border:1px solid #a6b7ae;border-radius:8px;padding:9px}button{background:#23634c;color:white}textarea{min-width:0}</style>
-<main><h1>Snake AI</h1><p id="status" role="status">Mulai percakapan baru.</p>
-<section aria-label="Percakapan" aria-live="polite"></section>
-<form><textarea aria-label="Pesan" maxlength="3500" rows="2" required></textarea><button>Kirim</button></form></main>
-<script type="module">
-const transcript=document.querySelector('section'),status=document.getElementById('status'),form=document.querySelector('form');
-const prompt=form.querySelector('textarea'),send=form.querySelector('button'),messages=[];
-function line(tag,text){
- const p=document.createElement('p'),name=document.createElement('strong');
- name.textContent=tag+': ';p.append(name,document.createTextNode(text));transcript.append(p);p.scrollIntoView({block:'nearest'});
-}
-form.addEventListener('submit',async(event)=>{
- event.preventDefault();
- const value=prompt.value.trim();if(!value)return;
- send.disabled=true;status.textContent='Menunggu jawaban…';
- try{
-  const user={role:'user',content:value};
-  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...messages.slice(-10),user]})});
-  const data=await res.json();
-  if(!res.ok)throw Error(data.error);
-  line('Anda',value);line('Snake AI',data.reply);
-  messages.push(user,{role:'assistant',content:data.reply});
-  prompt.value='';status.textContent='';
- }catch(error){status.textContent=error.message;}
- finally{send.disabled=false;prompt.focus();}
-});
-</script></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jalankan demo lokal antarmuka Snake AI.">
+  <title>Snake AI</title>
+  <link rel="icon" href="/depoizon-logo.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/chat.mjs" type="module"></script>
+</head>
+<body>
+  <div class="app-shell sidebar-collapsed">
+    <aside class="rail" aria-label="Navigasi cepat">
+      <button class="icon-button brand-button" type="button" aria-label="Percakapan baru" data-new><span class="brand-mark small"></span></button>
+      <button class="icon-button" type="button" aria-label="Riwayat percakapan" data-history><span aria-hidden="true">↶</span></button>
+    </aside>
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="icon-button mobile-only" type="button" aria-label="Riwayat percakapan" data-history>☰</button>
+        <div class="topbar-spacer"></div>
+        <button type="button" class="topbar-login" data-new>Chat baru</button>
+        <button type="button" class="topbar-register" id="showInfo">Tentang demo</button>
+      </header>
+      <section class="welcome-view" id="welcomeView">
+        <div class="welcome-brand" aria-label="Snake AI">
+          <span class="brand-mark hero-mark" aria-hidden="true"></span>
+          <span class="brand-wordmark" aria-hidden="true">
+            <span>Snake</span>
+            <span>AI</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="chat-view hidden" id="chatView" aria-label="Percakapan">
+        <div class="message-list" id="messageList" role="log"></div>
+      </section>
+      <section class="composer-wrap">
+        <form class="composer" id="composerForm">
+          <div class="composer-input-row">
+            <textarea id="messageInput" rows="1" maxlength="3500" aria-label="Pesan" placeholder="Tanyakan Apa Saja" required></textarea>
+            <div class="composer-tools">
+              <span class="mode-button" id="mode">Lokal</span>
+              <button type="submit" class="send-button" aria-label="Kirim">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+        <p id="status" role="status"></p>
+      </section>
+    </main>
+  </div>
+  <dialog id="history" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">Riwayat percakapan</h2>
+    <div id="historyList"></div>
+    <form method="dialog"><button class="topbar-register">Tutup</button></form>
+  </dialog>
+  <dialog id="info" aria-labelledby="infoTitle">
+    <h2 id="infoTitle">Snake AI lokal</h2>
+    <p>Mode lokal memakai jawaban contoh. Untuk jawaban AI, sambungkan penyedia yang kompatibel melalui konfigurasi server.</p>
+    <p>Riwayat tersimpan selama tab ini terbuka.</p>
+    <form method="dialog"><button class="topbar-register">Tutup</button></form>
+  </dialog>
+</body>
+</html>
