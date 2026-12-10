@@ -1707,7 +1707,7 @@ i[data-lucide] {
   height: 34px;
   display: inline-block;
   flex: 0 0 auto;
-  background-image: url("/depoizon-logo.png?v=snake-logo-20260525");
+  background-image: url("/depoizon-logo.png");
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
@@ -2335,7 +2335,7 @@ i[data-lucide] {
 .avatar-button.default-logo-avatar {
   color: #111827;
   background-color: #e5e7eb;
-  background-image: url("/depoizon-logo.png?v=snake-logo-20260525");
+  background-image: url("/depoizon-logo.png");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 76%;
